@@ -3,23 +3,41 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Minus, Plus, Trash2, ChevronUp, ChevronDown } from "lucide-react";
 import {useAuthContext} from "../context/authContext";
+import { useOrderContext } from "../context/orderContext";
 
 function Cart() {
     const { cart, addQty, decQty, removeToCart } = useEcommerce();
-    const [isMinimized, setIsMinimized] = useState(true);
+    const { loadCheckout } = useOrderContext();
+    const [isMinimized, setIsMinimized] = useState(false);
     const [selectedItems, setSelectedItems] = useState([]);
+    const [error, setError] = useState("");
     const navigate = useNavigate();
     const { user } = useAuthContext();
-
-    const total = cart.reduce(
+    const selectedCart = cart.filter((item) => selectedItems.includes(user ? item.id : item.cartItemId) );
+    const total = selectedCart.reduce(
         (sum, prod) => sum + (prod.price * prod.quantity),
         0
     );
     
-    const shippingFee = total * 0.04;
-    const finalTotal = total + shippingFee;
+    const shippingFee = total;
+    const finalTotal = total;
 
-    
+    async function handleCheckout(){
+        if(!user){
+            navigate("/projects/e-commerce/login");
+            return;
+        }
+        if (selectedItems.length === 0) {
+        setError("Please select at least one item.");
+        return;
+    }
+
+    setError("");
+        const success = await loadCheckout(selectedItems);
+        if(success){
+        navigate("/projects/e-commerce/checkout");
+        }
+    }
 
     return (
         <section className="w-full min-h-screen bg-[#f7f7f5] px-4 pb-24 pt-8 text-neutral-950 sm:px-6 lg:px-10">
@@ -61,30 +79,30 @@ function Cart() {
                 )}
                 
                 <div className="grid gap-4">
-                    <label className="flex gap-2 items-center">
+                  { cart.length > 0 &&  (<label className="flex gap-2 items-center">
                         <input className="ml-5 h-4 w-4"
                         type="checkbox" checked={selectedItems.length === cart.length}
                         onChange={(e) => {
                             if(e.target.checked){
-                                setSelectedItems(cart.map((item) => item.id));
+                                setSelectedItems(cart.map((item) => user ? item.id : item.cartItemId));
                             }else{
                                 setSelectedItems([]);
                             }
                         }} />
                          Select All
-                    </label>
+                    </label>)}
                     {cart?.map((item) => (
                         <div
                             className="relative grid gap-5 rounded-2xl border border-neutral-200 bg-white p-4 transition-all duration-300 hover:-translate-y-1 hover:shadow-lg sm:p-5 md:grid-cols-[1fr_auto_auto] md:items-center"
                         >
                             
                                 <input className="absolute top-4 left-4 h-4 w-4 rounded border-neutral-300 text-neutral-950 focus:ring-neutral-950"
-                                type="checkbox" checked={selectedItems.includes(item.id)}
-                                onChange={(e) => {
+                                type="checkbox" checked={selectedItems.includes(user ? item.id : item.cartItemId)}
+                                onChange={(e) => { const id = user ? item.id : item.cartItemId;
                                     if(e.target.checked){
-                                        setSelectedItems(prev => [...prev, item.id]);
+                                        setSelectedItems(prev => [...prev, id]);
                                     }else{
-                                        setSelectedItems((prev) => prev.filter((id) => id !== item.id))
+                                        setSelectedItems((prev) => prev.filter((itemId) => itemId !== id))
                                     }
                                 }}/>
                             
@@ -158,7 +176,7 @@ function Cart() {
             </div>
 
             {cart.length > 0 && (
-                <div className="fixed bottom-16 left-4 right-4 z-50 sm:left-auto sm:right-5 sm:w-80 md:bottom-5">
+                <div className="fixed bottom-0 left-4 right-4 z-50 sm:left-auto sm:right-5 sm:w-80 md:bottom-5" onClick={() => setIsMinimized(false)}>
 
                     <div className="rounded-2xl border border-neutral-200 bg-white p-5 shadow-2xl">
 
@@ -166,10 +184,12 @@ function Cart() {
                             <span className="text-sm font-bold uppercase tracking-[0.08em]">
                                 Order Summary
                             </span>
-
+                            
                             <button
-                                onClick={() =>
-                                    setIsMinimized(prev => !prev)
+                                onClick={(e) => {
+                                    setIsMinimized(prev => !prev);
+                                    e.stopPropagation();
+                                }
                                 }
                                 className="flex h-9 w-9 items-center justify-center rounded-full border border-neutral-200 text-neutral-600 transition-all duration-300 hover:border-blue-600 hover:bg-blue-600 hover:text-white"
                                 aria-label={
@@ -185,7 +205,17 @@ function Cart() {
                                 )}
                             </button>
                         </div>
+                                {isMinimized && (
+                                    <div className="flex justify-between">
+                                    <span className="text-base font-bold">
+                                        Total
+                                    </span>
 
+                                    <span className="text-xl font-bold tracking-tight">
+                                        ${finalTotal.toFixed(2)}
+                                    </span>
+                                </div>
+                                )}
                         {!isMinimized && (
                             <div className="mt-5">
 
@@ -220,9 +250,13 @@ function Cart() {
                                         ${finalTotal.toFixed(2)}
                                     </span>
                                 </div>
-
+                                {error && (
+                                    <p className="mt-2 text-sm text-red-500">
+                                        {error}
+                                    </p>
+                                )}
                                 <button
-                                    onClick={() => user ? navigate("/projects/e-commerce/checkout") : navigate("/projects/e-commerce/login")}
+                                    onClick={(e) => { e.stopPropagation(); handleCheckout();}}
                                     className="mt-5 w-full rounded-full bg-neutral-950 py-3 text-sm font-semibold text-white transition-all duration-300 hover:bg-blue-600 hover:shadow-lg"
                                 >
                                     Checkout

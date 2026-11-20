@@ -1,4 +1,4 @@
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useLocation } from "react-router-dom";
 import {
   ShoppingCart,
   CircleUserRound,
@@ -14,7 +14,8 @@ import { useState } from "react";
 function Navbar() {
   const { user, logoutUser } = useAuthContext();
   const [showModal, setShowModal] = useState(false);
-  const navigate = useNavigate;
+  const location = useLocation();
+  const hideBottomNav = ["/projects/e-commerce/cart", "/projects/e-commerce/checkout"].includes(location.pathname);
   return (
     <nav className="w-full bg-white text-neutral-950">
       <div className="hidden border-b border-neutral-200 md:block">
@@ -66,7 +67,7 @@ function Navbar() {
                 <ShoppingCart className="h-5 w-5" />
               </Link>
 
-              {user && <Link to="/projects/e-commerce/profile"
+              {user && <Link to="/projects/e-commerce/me"
               className="flex h-10 w-10 items-center justify-center rounded-full text-neutral-700 transition-all duration-300 hover:bg-neutral-100 hover:text-blue-600">
               <CircleUserRound className="h-5 w-5" /> 
               </Link> }
@@ -112,7 +113,7 @@ function Navbar() {
             <ShoppingCart className="h-5 w-5" />
           </Link>
         </div>
-
+        {( !hideBottomNav &&
         <div className="fixed bottom-0 left-0 right-0 z-50 border-t border-neutral-200 bg-white/95 px-2 pb-2 pt-2 backdrop-blur-md">
           <div className="grid grid-cols-5">
             <Link
@@ -147,7 +148,7 @@ function Navbar() {
               <span className="text-[10px] font-medium">Cart</span>
             </Link>
             
-            {user ? (<Link to="/projects/e-commerce/profile"
+            {user ? (<Link to="/projects/e-commerce/me"
             className="flex flex-col items-center gap-1 py-1 text-neutral-500 transition-colors duration-300 hover:text-blue-600">
               <CircleUserRound className="h-5 w-5" /> 
               <span className="text-[10px] font-medium">Me</span>
@@ -160,7 +161,7 @@ function Navbar() {
               <span className="text-[10px] font-medium">Contact</span>
             </Link> )}
           </div>
-        </div>
+        </div>)}
       </div>
      { showModal && <LogoutModal setShowModal={setShowModal} logoutUser={logoutUser}/>}
     </nav>

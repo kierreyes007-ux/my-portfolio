@@ -7,40 +7,49 @@
   import Register from "./ecommerceComp/pages/register";
   import ProductDetail from "./ecommerceComp/components/productDetail";
   import Categories from "./ecommerceComp/pages/categories";
-  import Profile from "./ecommerceComp/pages/profile";
+  import Me from "./ecommerceComp/pages/me";
   import Checkout from "./ecommerceComp/pages/checkout";
   import ProtectedRoute from "./ecommerceComp/components/protectedRoute";
   import Address from "./ecommerceComp/components/profile/address";
+  import Personal from "./ecommerceComp/components/profile/personal";
+  import PaymentMethod from "./ecommerceComp/components/profile/paymentMethod";
+  import Order from "./ecommerceComp/components/order/order";
   import { Routes, Route } from "react-router-dom";
   import { AuthProvider } from "./ecommerceComp/context/authContext";
   import { OrderProvider } from "./ecommerceComp/context/orderContext";
   import { EcommerceProvider } from "./ecommerceComp/context/ecommerceContext";
+  import { ProfileProvider } from "./ecommerceComp/context/profileContext";
   function Ecommerce(){
      
     return(
      
       <div>
         <AuthProvider>
-          <EcommerceProvider>
-            <OrderProvider>
-          <Navbar />
-          
-          <Routes>
-              <Route index element={<Home />}/>
-              <Route path='shop' element={<Shop />}/>
-              <Route path='cart' element={<Cart />}/>
-              <Route path='login' element={<Login />}/>
-              <Route path='contact' element={<Contact />}/>
-              <Route path='register' element={<Register />}/>
-              <Route path='shop/:category' element={<Shop />}/>
-              <Route path="categories" element={<Categories />} />
-              <Route path="product/:id" element={<ProductDetail />} />
-              <Route path='profile' element={<ProtectedRoute><Profile /> </ProtectedRoute>}/>
-              <Route path='checkout' element={<Checkout />}/>
-              <Route path='address' element={<Address />}/>
-          </Routes>
-              </OrderProvider>
-            </EcommerceProvider>
+          <ProfileProvider>
+            <EcommerceProvider>
+              <OrderProvider>
+            <Navbar />
+            
+            <Routes>
+                <Route index element={<Home />}/>
+                <Route path='shop' element={<Shop />}/>
+                <Route path='cart' element={<Cart />}/>
+                <Route path='login' element={<Login />}/>
+                <Route path='contact' element={<Contact />}/>
+                <Route path='register' element={<Register />}/>
+                <Route path='shop/:category' element={<Shop />}/>
+                <Route path="categories" element={<Categories />} />
+                <Route path="product/:id" element={<ProductDetail />} />
+                <Route path='me' element={<ProtectedRoute><Me /> </ProtectedRoute>}/>
+                <Route path='checkout' element={<Checkout />}/>
+                <Route path='me/address' element={<Address />}/>
+                <Route path='me/personal' element={<Personal />}/>
+                <Route path='checkout/payment-method' element={<PaymentMethod />}/>
+                <Route path="order-detail" element={<Order />}/>
+            </Routes>
+                </OrderProvider>
+              </EcommerceProvider>
+            </ProfileProvider>
           </AuthProvider>
       </div>
     )

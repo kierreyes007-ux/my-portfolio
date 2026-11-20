@@ -1,5 +1,6 @@
-
+import { useNavigate } from "react-router-dom";
 function LogoutModal( { setShowModal, logoutUser, setCart } ){
+    const navigate = useNavigate();
     return(
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 px-4" onClick={()=>setShowModal(false)}>
             <div className="w-full max-w-sm rounded-lg border border-gray-200 bg-white p-6 shadow-xl" onClick={(e) => e.stopPropagation()}>
@@ -18,7 +19,7 @@ function LogoutModal( { setShowModal, logoutUser, setCart } ){
                         Cancel
                     </button>
 
-                    <button className="rounded-md bg-red-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-red-700" onClick={() => {logoutUser(); setShowModal(false)}}>
+                    <button className="rounded-md bg-red-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-red-700" onClick={() => {logoutUser(); navigate("/projects/e-commerce/login"); setShowModal(false)}}>
                         Logout
                     </button>
                 </div>

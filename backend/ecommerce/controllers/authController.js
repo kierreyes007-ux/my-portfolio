@@ -1,11 +1,12 @@
 const pool = require("../config/db");
 const bcrypt = require("bcrypt");
 const jwt = require("jsonwebtoken");
+const { sendEmail } = require("../services/emailService");
 
 async function register(req, res){
     const { name, email, password } = req.body;
     if(!name || !email || !password){
-        return res.status(401).json({error: "required inputs"})
+        return res.status(400).json({error: "required inputs"})
     }
     try{
         const findUser = await pool.query("SELECT * FROM users WHERE email = $1", [email]);
@@ -14,6 +15,7 @@ async function register(req, res){
         }
         const hashedPassword = await bcrypt.hash(password, 10);
         const result = await pool.query("INSERT INTO users (name, email, password) VALUES ($1, $2, $3)", [name, email, hashedPassword]);
+        await sendWelcomeEmail(name, email);
         return res.status(201).json({message: "Account created successfully"});
 
     }catch(err){
@@ -81,13 +83,30 @@ async function refresh(req, res){
         const accessToken = jwt.sign(
             {userId: decoded.userId},
             process.env.JWT_SECRET,
-            {expiresIn: "10s"}
+            {expiresIn: "15m"}
         );
         res.cookie("token", accessToken, {httpOnly: true, secure: true, sameSite: "none"});
+        console.log("Refresh successful for user:", decoded.userId);
         return res.status(200).json({message: "Access token refreshed"});
     }catch(err){
         console.log(err.message);
+        console.log("Refresh failed:", err.message);
         return res.status(401).json({error: "Invalid or expired refresh token"});
+    }
+}
+async function sendWelcomeEmail(name, email) {
+    try {
+        await sendEmail(
+            email,
+            "Welcome to Our Store!",
+            `
+                <h1>Welcome, ${name}!</h1>
+                <p>Your account has been successfully created.</p>
+                <p>Thank you for joining our store!</p>
+            `
+        );
+    } catch (err) {
+        console.error("Welcome email failed:", err.message);
     }
 }
 module.exports = {register, login, getCurrentUser, logoutUser, refresh};

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import { useAuthContext } from "../context/authContext";
 import { 
     CircleUserRound,
@@ -15,7 +16,7 @@ import {
     CircleHelp,
 ChevronRight } from "lucide-react";
 
-function Profile(){
+function Me(){
     const { user } = useAuthContext();
     return(
         <section className="min-h-screen w-full bg-[#f7f7f5] md:px-4 pb-16 pt-4 text-neutral-950 sm:px-6 lg:px-10 flex flex-col gap-2   ">
@@ -66,8 +67,7 @@ function Profile(){
             <div className="bg-white py-4 px-6">
                 <p className="text-lg font-bold pb-2">Account</p>
                 <div className="grid gap-4">
-
-                    <div className="flex items-center justify-between">
+                    <Link className="flex items-center justify-between" to='/projects/e-commerce/me/personal'>
                         <div className="flex items-center gap-2">
                         <UserRound/>
                         <div>
@@ -76,9 +76,9 @@ function Profile(){
                         </div>
                         </div>
                         <ChevronRight/>
-                    </div>
+                    </Link>
 
-                    <div className="flex items-center justify-between">
+                    <Link className="flex items-center justify-between" to='/projects/e-commerce/me/address'>
                         <div className="flex items-center gap-2">
                         <MapPin/>
                         <div>
@@ -87,7 +87,7 @@ function Profile(){
                         </div>
                         </div>
                         <ChevronRight/>
-                    </div>
+                    </Link>
 
                     <div className="flex items-center justify-between">
                         <div className="flex items-center gap-2">
@@ -155,4 +155,4 @@ function Profile(){
         </section>
     )
 }
-export default Profile;
+export default Me;

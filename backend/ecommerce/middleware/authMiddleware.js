@@ -11,6 +11,7 @@ function authenticateToken(req, res, next){
         req.userId = decoded.userId;
         next();
     }catch(err){
+         console.log("Token verification error:", err.name, err.message);
         return res.status(401).json({error: "Invalid token"});
     }
 }

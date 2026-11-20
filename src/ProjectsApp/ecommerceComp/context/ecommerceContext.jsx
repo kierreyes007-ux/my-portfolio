@@ -75,7 +75,7 @@ export function EcommerceProvider({children}){
                 }, 2000);
 
             }else{
-                setCart(prev => [...prev, {...product, quantity, size, color}]);
+                setCart(prev => [...prev, {...product, cartItemId: crypto.randomUUID(), quantity, size, color}]);
                 setToast("Added to cart!");
 
                 setTimeout(() => {
