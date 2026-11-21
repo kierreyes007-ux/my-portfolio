@@ -2,7 +2,7 @@
 import { useOrderContext } from "../../context/orderContext";
 
 function Order(){
-    const { order } = useOrderContext();    
+    const { order, placedOrder } = useOrderContext();    
     return(
         <div className="w-full min-h-screen bg-gray-100">
             <p className=" text-3xl font-semi-bold py-4 text-center">Your Order</p>
@@ -15,6 +15,7 @@ function Order(){
                             <img src={prod?.image} className="h-25 w-25"/>
                             <div className="flex flex-col">   
                             <p>{prod.title}</p>
+                            <p>Color: {prod.color}</p>
                             </div>
                             </div>
                         </div>

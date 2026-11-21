@@ -35,7 +35,9 @@ function Cart() {
     setError("");
         const success = await loadCheckout(selectedItems);
         if(success){
-        navigate("/projects/e-commerce/checkout");
+        navigate("/projects/e-commerce/checkout", {
+            state: {selectedItems}
+        });
         }
     }
 
@@ -94,6 +96,7 @@ function Cart() {
                     {cart?.map((item) => (
                         <div
                             className="relative grid gap-5 rounded-2xl border border-neutral-200 bg-white p-4 transition-all duration-300 hover:-translate-y-1 hover:shadow-lg sm:p-5 md:grid-cols-[1fr_auto_auto] md:items-center"
+                            key={item.id}
                         >
                             
                                 <input className="absolute top-4 left-4 h-4 w-4 rounded border-neutral-300 text-neutral-950 focus:ring-neutral-950"

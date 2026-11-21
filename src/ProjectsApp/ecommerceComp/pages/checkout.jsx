@@ -34,11 +34,12 @@ function Checkout() {
     const selectedItems = location.state?.selectedItems;
 
     const { user } = useAuthContext();
-    const { cart } = useEcommerce();
-
+    const { cart, getCarts } = useEcommerce();
+    console.log("selected Items:", selectedItems);
     const {
             order,
             loadCheckout,
+            placedOrder,
             loadPlaceOrder,
             selectedPayment,
             loading
@@ -122,17 +123,21 @@ function Checkout() {
             setError("Please select a payment method.");
             return;
         }
-        console.log(orderItems)
+       
          const orderData = {
-            selectedItems,
-            address_id: defaultAddress.id,
-            payment_method: selectedPayment.toUpperCase()
+            selectedItems: selectedItems?.map(Number),
+            address_id: defaultAddress?.id,
+            payment_method: selectedPayment?.toUpperCase()
 
-        }
+        } 
+        
         // Final order submission must be connected
         // to your actual create-order backend endpoint.
         try{
-            await loadPlaceOrder(orderData);
+            await loadPlaceOrder(orderData.selectedItems, orderData.address_id, orderData.payment_method);
+            await getCarts();
+            console.log(placedOrder);
+            navigate("/projects/e-commerce/order-detail")
         }
         catch(err){
         setError("Order submission is not connected yet.");

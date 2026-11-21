@@ -190,7 +190,8 @@ export function EcommerceProvider({children}){
         productError,
         productLoading,
         loginModal,
-        setLoginModal
+        setLoginModal,
+        getCarts
     };
     return(
        <EcommerceContext.Provider value={value}>

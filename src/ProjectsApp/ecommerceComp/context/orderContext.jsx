@@ -7,7 +7,7 @@ const OrderContext = createContext();
 export function OrderProvider({ children }) {
 
     const [order, setOrder] = useState([]);
-    const [placeOrder, setPlaceOrder] = useState(null);
+    const [placedOrder, setPlacedOrder] = useState(null);
     const [selectedPayment, setSelectedPayment] = useState("cod");
     const [loading, setLoading] = useState(false);
 
@@ -32,7 +32,7 @@ export function OrderProvider({ children }) {
     async function loadPlaceOrder(selectedItems, address_id, payment_method){
         try{
             const data = await placeOrder(selectedItems, address_id, payment_method)
-            setPlaceOrder(data);
+            setPlacedOrder(data);
         }catch(err){
             console.error("Placing order failed", err);
         }
@@ -43,6 +43,7 @@ export function OrderProvider({ children }) {
 
     const value = {
         order,
+        placedOrder,
         loadCheckout,
         clearCheckout,
         loadPlaceOrder,

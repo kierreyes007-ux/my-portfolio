@@ -27,7 +27,8 @@ async function placeOrder(selectedItems, address_id, payment_method){
             `${API_URL}/order/place-order`,
             {selectedItems, address_id, payment_method},
             {withCredentials: true}
-        )
+        );
+        console.log(response.data);
         return response.data;
     }catch(err){
         console.log(err.message);
