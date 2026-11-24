@@ -10,6 +10,7 @@ export function OrderProvider({ children }) {
     const [placedOrder, setPlacedOrder] = useState(null);
     const [selectedPayment, setSelectedPayment] = useState("cod");
     const [loading, setLoading] = useState(false);
+    const [selectedItems, setSelectedItems] = useState([]);
 
     async function loadCheckout(selectedItems) {
         try {
@@ -33,8 +34,10 @@ export function OrderProvider({ children }) {
         try{
             const data = await placeOrder(selectedItems, address_id, payment_method)
             setPlacedOrder(data);
+            return true;
         }catch(err){
             console.error("Placing order failed", err);
+            return false;
         }
     }
     function clearCheckout() {
@@ -47,6 +50,8 @@ export function OrderProvider({ children }) {
         loadCheckout,
         clearCheckout,
         loadPlaceOrder,
+        selectedItems,
+        setSelectedItems,
         selectedPayment,
         setSelectedPayment,
         loading

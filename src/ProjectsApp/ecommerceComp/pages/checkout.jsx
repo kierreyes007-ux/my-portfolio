@@ -28,21 +28,19 @@ const currency = new Intl.NumberFormat("en-PH", {
 });
 
 function Checkout() {
-    const location = useLocation();
+
     const navigate = useNavigate();
-
-    const selectedItems = location.state?.selectedItems;
-
     const { user } = useAuthContext();
     const { cart, getCarts } = useEcommerce();
-    console.log("selected Items:", selectedItems);
+   
     const {
             order,
             loadCheckout,
             placedOrder,
             loadPlaceOrder,
             selectedPayment,
-            loading
+            loading,
+            selectedItems
         } = useOrderContext();
 
     const { addresses } = useProfile();
@@ -134,10 +132,12 @@ function Checkout() {
         // Final order submission must be connected
         // to your actual create-order backend endpoint.
         try{
-            await loadPlaceOrder(orderData.selectedItems, orderData.address_id, orderData.payment_method);
+            const success = await loadPlaceOrder(orderData.selectedItems, orderData.address_id, orderData.payment_method);
             await getCarts();
             console.log(placedOrder);
+            if(success){
             navigate("/projects/e-commerce/order-detail")
+            }
         }
         catch(err){
         setError("Order submission is not connected yet.");
@@ -380,17 +380,33 @@ function Checkout() {
                     </div>
                 </Link>
 
-                <div className="mt-4 p-3 border border-gray-200 rounded-lg flex justify-between items-center">
-                    <p className="text-sm font-medium">
+                <div className="mt-4 p-4 bg-gray-50 border border-gray-200 rounded-xl flex justify-between items-center gap-3">
+
+            <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-lg bg-white border border-gray-200 flex items-center justify-center">
+                    <CreditCard size={19} className="text-gray-600" />
+                </div>
+
+                <div>
+                    <p className="text-xs text-gray-500 mb-1">
+                        Payment method
+                    </p>
+                    <p className="text-sm font-semibold text-gray-800">
                         {paymentLabel}
                     </p>
-
-                    {!selectedPayment && (
-                        <span className="text-xs text-red-500">
-                            Required
-                        </span>
-                    )}
                 </div>
+            </div>
+
+            {!selectedPayment ? (
+                <span className="text-xs font-medium text-red-600 bg-red-50 border border-red-100 px-2.5 py-1 rounded-full">
+                    Required
+                </span>
+            ) : (
+                <span className="text-xs font-medium text-green-700 bg-green-50 border border-green-100 px-2.5 py-1 rounded-full">
+                    Selected
+                </span>
+            )}
+        </div>
 
             </div>
 

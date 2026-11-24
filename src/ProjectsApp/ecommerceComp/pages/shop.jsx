@@ -14,6 +14,11 @@ function Shop() {
     setLoginModal
   } = useEcommerce();
 
+  const currency = new Intl.NumberFormat("en-PH", {
+      style: "currency",
+      currency: "PHP"
+  });
+
   const { category } = useParams();
 
   const filteredProducts = category
@@ -61,7 +66,7 @@ function Shop() {
                   </p>
 
                   <p className="mt-3 text-xl font-bold tracking-tight">
-                    ${prod.price}
+                    {currency.format(prod.price)}
                   </p>
 
                   <div className="mt-3 flex items-center gap-2 pb-4">

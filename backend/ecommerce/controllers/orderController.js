@@ -42,7 +42,7 @@ async function checkout(req, res){
 
         try{
             await client.query("BEGIN");
-            const result = await client.query(`SELECT cart.id, cart.product_id, cart.quantity, cart.size, cart.color, products.price FROM cart INNER JOIN products on cart.product_id = products.id WHERE cart.id = ANY($1) and cart.user_id = $2`, [selectedItems, req.userId]);
+            const result = await client.query(`SELECT cart.id, cart.product_id, cart.quantity, cart.size, cart.color, products.price, products.title, products.image, products.category, products.description FROM cart INNER JOIN products on cart.product_id = products.id WHERE cart.id = ANY($1) and cart.user_id = $2`, [selectedItems, req.userId]);
 
             if (result.rows.length !== new Set(selectedItems).size) {
                 await client.query("ROLLBACK");

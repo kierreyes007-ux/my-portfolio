@@ -7,9 +7,8 @@ import { useOrderContext } from "../context/orderContext";
 
 function Cart() {
     const { cart, addQty, decQty, removeToCart } = useEcommerce();
-    const { loadCheckout } = useOrderContext();
+    const { loadCheckout, selectedItems, setSelectedItems } = useOrderContext();
     const [isMinimized, setIsMinimized] = useState(false);
-    const [selectedItems, setSelectedItems] = useState([]);
     const [error, setError] = useState("");
     const navigate = useNavigate();
     const { user } = useAuthContext();
@@ -18,9 +17,14 @@ function Cart() {
         (sum, prod) => sum + (prod.price * prod.quantity),
         0
     );
-    
+
     const shippingFee = total;
     const finalTotal = total;
+
+    const currency = new Intl.NumberFormat("en-PH", {
+      style: "currency",
+      currency: "PHP"
+    });
 
     async function handleCheckout(){
         if(!user){
@@ -35,9 +39,7 @@ function Cart() {
     setError("");
         const success = await loadCheckout(selectedItems);
         if(success){
-        navigate("/projects/e-commerce/checkout", {
-            state: {selectedItems}
-        });
+        navigate("/projects/e-commerce/checkout");
         }
     }
 
@@ -161,7 +163,7 @@ function Cart() {
 
                             <div className="flex items-center justify-between gap-6 md:justify-end">
                                 <p className="text-lg font-bold tracking-tight">
-                                    ${(item.price * item.quantity).toFixed(2)}
+                                    {currency.format((item.price * item.quantity).toFixed(2))}
                                 </p>
 
                                 <button
@@ -215,7 +217,7 @@ function Cart() {
                                     </span>
 
                                     <span className="text-xl font-bold tracking-tight">
-                                        ${finalTotal.toFixed(2)}
+                                        {currency.format(finalTotal.toFixed(2))}
                                     </span>
                                 </div>
                                 )}
@@ -228,7 +230,7 @@ function Cart() {
                                     </span>
 
                                     <span className="font-medium text-neutral-900">
-                                        ${total.toFixed(2)}
+                                        {currency.format(total.toFixed(2))}
                                     </span>
                                 </div>
 
@@ -238,7 +240,7 @@ function Cart() {
                                     </span>
 
                                     <span className="font-medium text-neutral-900">
-                                        ${shippingFee.toFixed(2)}
+                                        {currency.format(shippingFee.toFixed(2))}
                                     </span>
                                 </div>
 
@@ -250,7 +252,7 @@ function Cart() {
                                     </span>
 
                                     <span className="text-xl font-bold tracking-tight">
-                                        ${finalTotal.toFixed(2)}
+                                        {currency.format(finalTotal.toFixed(2))}
                                     </span>
                                 </div>
                                 {error && (
