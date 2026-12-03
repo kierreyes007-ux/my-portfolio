@@ -28,11 +28,25 @@ async function placeOrder(selectedItems, address_id, payment_method){
             {selectedItems, address_id, payment_method},
             {withCredentials: true}
         );
-        console.log(response.data);
+        
         return response.data;
     }catch(err){
         console.log(err.message);
         throw err;
     }
 }
-export { checkout, placeOrder };
+async function createPayment(order_id, payment_method){
+
+    try{
+        const response = await axios.post(
+            `${API_URL}/payment/create`, 
+            { order_id, payment_method }, 
+            {withCredentials: true}
+        );
+        return response.data;
+    }catch(err){
+        console.log(err.message);
+        throw err;
+    }
+}
+export { checkout, placeOrder, createPayment };

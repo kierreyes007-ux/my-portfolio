@@ -96,87 +96,103 @@ function Cart() {
                          Select All
                     </label>)}
                     {cart?.map((item) => (
-                        <div
-                            className="relative grid gap-5 rounded-2xl border border-neutral-200 bg-white p-4 transition-all duration-300 hover:-translate-y-1 hover:shadow-lg sm:p-5 md:grid-cols-[1fr_auto_auto] md:items-center"
-                            key={item.id}
-                        >
-                            
-                                <input className="absolute top-4 left-4 h-4 w-4 rounded border-neutral-300 text-neutral-950 focus:ring-neutral-950"
-                                type="checkbox" checked={selectedItems.includes(user ? item.id : item.cartItemId)}
-                                onChange={(e) => { const id = user ? item.id : item.cartItemId;
-                                    if(e.target.checked){
-                                        setSelectedItems(prev => [...prev, id]);
-                                    }else{
-                                        setSelectedItems((prev) => prev.filter((itemId) => itemId !== id))
-                                    }
-                                }}/>
-                            
-                            <div className="flex items-center gap-4 pl-4">
-                                <div className="flex h-24 w-24 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-neutral-50 p-3 sm:h-28 sm:w-28">
-                                    <img
-                                        className="h-full w-full object-contain"
-                                        src={item.image}
-                                        alt={item.title}
-                                    />
-                                </div>
+    <label
+        className="relative grid gap-5 rounded-2xl border border-neutral-200 bg-white p-4 transition-all duration-300 hover:-translate-y-1 hover:shadow-lg sm:p-5 md:grid-cols-[1fr_auto_auto] md:items-center cursor-pointer"
+        key={item.id}
+    >
 
-                                <div className="min-w-0">
-                                    <p className="line-clamp-3 text-sm font-semibold leading-relaxed text-neutral-900 sm:text-base">
-                                        {item.title}
-                                    </p>
+        <input
+            className="absolute top-4 left-4 h-4 w-4 rounded border-neutral-300 text-neutral-950 focus:ring-neutral-950"
+            type="checkbox"
+            checked={selectedItems.includes(user ? item.id : item.cartItemId)}
+            onChange={(e) => {
+                const id = user ? item.id : item.cartItemId;
+                if (e.target.checked) {
+                    setSelectedItems(prev => [...prev, id]);
+                } else {
+                    setSelectedItems((prev) => prev.filter((itemId) => itemId !== id));
+                }
+            }}
+        />
 
-                                    {item.size && (
-                                        <p className="mt-2 text-xs text-neutral-500">
-                                            Size: {item.size}
-                                        </p>
-                                    )}
+        <div className="flex items-center gap-4 pl-4">
+            <div className="flex h-24 w-24 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-neutral-50 p-3 sm:h-28 sm:w-28">
+                <img
+                    className="h-full w-full object-contain"
+                    src={item.image}
+                    alt={item.title}
+                />
+            </div>
 
-                                    {item.color && (
-                                        <p className="mt-1 text-xs text-neutral-500">
-                                            Color: {item.color}
-                                        </p>
-                                    )}
-                                </div>
-                            </div>
+            <div className="min-w-0">
+                <p className="line-clamp-3 text-sm font-semibold leading-relaxed text-neutral-900 sm:text-base">
+                    {item.title}
+                </p>
 
-                            <div className="flex items-center gap-3">
-                                <button
-                                    className="flex h-9 w-9 items-center justify-center rounded-full border border-neutral-200 text-neutral-700 transition-all duration-300 hover:border-blue-600 hover:bg-blue-600 hover:text-white"
-                                    onClick={() => decQty(item)}
-                                    aria-label="Decrease quantity"
-                                >
-                                    <Minus className="h-4 w-4" />
-                                </button>
+                {item.size && (
+                    <p className="mt-2 text-xs text-neutral-500">
+                        Size: {item.size}
+                    </p>
+                )}
 
-                                <p className="w-6 text-center text-sm font-semibold">
-                                    {item.quantity}
-                                </p>
+                {item.color && (
+                    <p className="mt-1 text-xs text-neutral-500">
+                        Color: {item.color}
+                    </p>
+                )}
+            </div>
+        </div>
 
-                                <button
-                                    className="flex h-9 w-9 items-center justify-center rounded-full border border-neutral-200 text-neutral-700 transition-all duration-300 hover:border-blue-600 hover:bg-blue-600 hover:text-white"
-                                    onClick={() => addQty(item)}
-                                    aria-label="Increase quantity"
-                                >
-                                    <Plus className="h-4 w-4" />
-                                </button>
-                            </div>
+        <div className="flex items-center gap-3">
+            <button
+                type="button"
+                onClick={(e) => {
+                    e.preventDefault();
+                    decQty(item);
+                }}
+                className="flex h-9 w-9 items-center justify-center rounded-full border border-neutral-200 text-neutral-700 transition-all duration-300 hover:border-blue-600 hover:bg-blue-600 hover:text-white"
+                aria-label="Decrease quantity"
+            >
+                <Minus className="h-4 w-4" />
+            </button>
 
-                            <div className="flex items-center justify-between gap-6 md:justify-end">
-                                <p className="text-lg font-bold tracking-tight">
-                                    {currency.format((item.price * item.quantity).toFixed(2))}
-                                </p>
+            <p className="w-6 text-center text-sm font-semibold">
+                {item.quantity}
+            </p>
 
-                                <button
-                                    className="flex h-9 w-9 items-center justify-center rounded-full text-neutral-400 transition-all duration-300 hover:bg-red-50 hover:text-red-500"
-                                    onClick={() => removeToCart(item)}
-                                    aria-label="Remove item"
-                                >
-                                    <Trash2 className="h-4 w-4" />
-                                </button>
-                            </div>
-                           
-                        </div>
-                    ))}
+            <button
+                type="button"
+                onClick={(e) => {
+                    e.preventDefault();
+                    addQty(item);
+                }}
+                className="flex h-9 w-9 items-center justify-center rounded-full border border-neutral-200 text-neutral-700 transition-all duration-300 hover:border-blue-600 hover:bg-blue-600 hover:text-white"
+                aria-label="Increase quantity"
+            >
+                <Plus className="h-4 w-4" />
+            </button>
+        </div>
+
+        <div className="flex items-center justify-between gap-6 md:justify-end">
+            <p className="text-lg font-bold tracking-tight">
+                {currency.format((item.price * item.quantity).toFixed(2))}
+            </p>
+
+            <button
+                type="button"
+                onClick={(e) => {
+                    e.preventDefault();
+                    removeToCart(item);
+                }}
+                className="flex h-9 w-9 items-center justify-center rounded-full text-neutral-400 transition-all duration-300 hover:bg-red-50 hover:text-red-500"
+                aria-label="Remove item"
+            >
+                <Trash2 className="h-4 w-4" />
+            </button>
+        </div>
+
+    </label>
+))}
                 </div>
             </div>
 

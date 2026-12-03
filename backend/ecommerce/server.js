@@ -6,6 +6,7 @@ const cartRoutes = require("./routes/cartRoutes");
 const authRoutes = require("./routes/authRoutes");
 const addressesRoutes = require("./routes/addressesRoutes");
 const orderRoutes = require("./routes/orderRoutes");
+const paymentRoutes = require("./routes/paymentRoutes");
 const {authenticateToken} = require("./middleware/authMiddleware");
 const PORT = process.env.PORT || 3000;
 
@@ -21,6 +22,8 @@ app.use("/cart", authenticateToken, cartRoutes);
 app.use("/auth", authRoutes);
 app.use("/address", authenticateToken, addressesRoutes);
 app.use("/order", authenticateToken, orderRoutes);
+app.use("/payment", paymentRoutes);
+
 
 app.listen(PORT, () => {
     console.log(`Server is running on port ${PORT}`);

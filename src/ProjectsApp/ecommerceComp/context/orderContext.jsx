@@ -1,6 +1,7 @@
 
 import { useState, createContext, useContext } from "react";
-import { checkout, placeOrder } from "../services/orderService";
+import { checkout, placeOrder, createPayment } from "../services/orderService";
+
 
 const OrderContext = createContext();
 
@@ -8,6 +9,7 @@ export function OrderProvider({ children }) {
 
     const [order, setOrder] = useState([]);
     const [placedOrder, setPlacedOrder] = useState(null);
+    const [payment, setPayment] = useState("");
     const [selectedPayment, setSelectedPayment] = useState("cod");
     const [loading, setLoading] = useState(false);
     const [selectedItems, setSelectedItems] = useState([]);
@@ -34,10 +36,19 @@ export function OrderProvider({ children }) {
         try{
             const data = await placeOrder(selectedItems, address_id, payment_method)
             setPlacedOrder(data);
-            return true;
+            return data;
         }catch(err){
             console.error("Placing order failed", err);
             return false;
+        }
+    }
+    async function loadPayment(order_id, payment_method){
+        try{
+            const data = await createPayment(order_id, payment_method);
+            return data;
+        }catch(err){
+            console.log(err)
+          
         }
     }
     function clearCheckout() {
@@ -50,6 +61,7 @@ export function OrderProvider({ children }) {
         loadCheckout,
         clearCheckout,
         loadPlaceOrder,
+        loadPayment,
         selectedItems,
         setSelectedItems,
         selectedPayment,

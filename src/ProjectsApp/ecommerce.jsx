@@ -14,6 +14,7 @@
   import Personal from "./ecommerceComp/components/profile/personal";
   import PaymentMethod from "./ecommerceComp/components/profile/paymentMethod";
   import Order from "./ecommerceComp/components/order/order";
+  import PaymentResult from "./ecommerceComp/components/order/paymentUrl";
   import { Routes, Route } from "react-router-dom";
   import { AuthProvider } from "./ecommerceComp/context/authContext";
   import { OrderProvider } from "./ecommerceComp/context/orderContext";
@@ -46,6 +47,7 @@
                 <Route path='me/personal' element={<Personal />}/>
                 <Route path='checkout/payment-method' element={<PaymentMethod />}/>
                 <Route path="order-detail" element={<Order />}/>
+                <Route path="payment-result" element={<PaymentResult />}/>
             </Routes>
                 </OrderProvider>
               </EcommerceProvider>

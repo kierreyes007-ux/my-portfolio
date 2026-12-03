@@ -107,12 +107,20 @@ async function checkout(req, res){
 
             await client.query("COMMIT");
 
-            return res.status(201).json({
-                message: "Order placed successfully",
+           if (payment_method === "COD") {
+                return res.status(201).json({
+                    message: "Order placed successfully",
+                    order: newOrder,
+                    items: result.rows
+                });
+            }
+            return res.status(200).json({
+                message: "Online payment required",
                 order: newOrder,
-                items: result.rows
+                items: result.rows,
+                payment_method
             });
-
+            
 
         }catch(err){
             try {

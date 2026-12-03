@@ -38,9 +38,11 @@ function Checkout() {
             loadCheckout,
             placedOrder,
             loadPlaceOrder,
+            loadPayment,
             selectedPayment,
             loading,
-            selectedItems
+            selectedItems,
+            setSelectedItems
         } = useOrderContext();
 
     const { addresses } = useProfile();
@@ -132,14 +134,31 @@ function Checkout() {
         // Final order submission must be connected
         // to your actual create-order backend endpoint.
         try{
-            const success = await loadPlaceOrder(orderData.selectedItems, orderData.address_id, orderData.payment_method);
+            const orderResponse = await loadPlaceOrder(orderData.selectedItems, orderData.address_id, orderData.payment_method);
             await getCarts();
-            console.log(placedOrder);
-            if(success){
-            navigate("/projects/e-commerce/order-detail")
-            }
+            
+            
+            setSelectedItems([]);
+                if(orderData.payment_method === "COD"){
+                    navigate("/projects/e-commerce/order-detail");
+                }else{
+                    const orderId = orderResponse.order.id;
+                    const paymentMethod = orderResponse.order.payment_method;
+                    console.log(orderId, paymentMethod);
+                    const paymentResponse = await loadPayment(orderId, paymentMethod);
+
+                    const redirectUrl = paymentResponse.payment.actions.find(
+    action => action.type === "REDIRECT_CUSTOMER"
+)?.value;
+
+if (redirectUrl) {
+    window.location.href = redirectUrl;
+}
+                }
+            
         }
         catch(err){
+             console.error("handlePlaceOrder failed:", err);
         setError("Order submission is not connected yet.");
         }
     };
