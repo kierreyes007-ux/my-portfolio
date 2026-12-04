@@ -15,6 +15,7 @@ import { useAuthContext } from "../context/authContext";
 import { useEcommerce } from "../context/ecommerceContext";
 import { useOrderContext } from "../context/orderContext";
 import { useProfile } from "../context/profileContext";
+import  ProcessingLoader from "../components/processingLoader";
 
 import {
     useLocation,
@@ -32,6 +33,7 @@ function Checkout() {
     const navigate = useNavigate();
     const { user } = useAuthContext();
     const { cart, getCarts } = useEcommerce();
+    const [processLoader, setProcessLoader] = useState(false);
    
     const {
             order,
@@ -50,7 +52,6 @@ function Checkout() {
     const [voucher, setVoucher] = useState("");
     const [sellerMessage, setSellerMessage] = useState("");
     const [error, setError] = useState("");
-
     const defaultAddress = addresses?.find(
         (item) => item.is_default === true || item.is_default === 1
     );
@@ -107,7 +108,7 @@ function Checkout() {
 
     const handlePlaceOrder = async () => {
         setError("");
-
+        setProcessLoader(true);
        
         if (!defaultAddress) {
             setError("Please add a default delivery address.");
@@ -148,20 +149,22 @@ function Checkout() {
                     const paymentResponse = await loadPayment(orderId, paymentMethod);
 
                     const redirectUrl = paymentResponse.payment.actions.find(
-    action => action.type === "REDIRECT_CUSTOMER"
-)?.value;
+          action => action.type === "REDIRECT_CUSTOMER"
+        )?.value;
 
-if (redirectUrl) {
-    window.location.href = redirectUrl;
-}
+        if (redirectUrl) {
+            window.location.href = redirectUrl;
+        }
+                        }
+                    
                 }
-            
-        }
-        catch(err){
-             console.error("handlePlaceOrder failed:", err);
-        setError("Order submission is not connected yet.");
-        }
-    };
+                catch(err){
+                    console.error("handlePlaceOrder failed:", err);
+                setError("Order submission is not connected yet.");
+                }finally{
+                    setProcessLoader(false);
+                }
+            };
 
     return (
         <section className="w-full min-h-screen bg-gray-100 pb-28">
@@ -520,7 +523,7 @@ if (redirectUrl) {
 
                 </div>
             </div>
-
+                        { processLoader && <ProcessingLoader /> }
         </section>
     );
 }
