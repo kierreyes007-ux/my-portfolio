@@ -73,6 +73,7 @@ async function createPayment(req, res){
 
 async function paymentWebhook(req, res) {
     try {
+        console.log("Xendit webhook endpoint reached");
         const callbackToken = req.headers["x-callback-token"];
 
         if (callbackToken !== process.env.XENDIT_WEBHOOK_TOKEN) {
@@ -85,6 +86,63 @@ async function paymentWebhook(req, res) {
 
         console.log("Xendit webhook event:", event);
         console.log("Payment data:", data);
+        
+        if(event !== "payment.capture" || data.status !== "SUCCEEDED"){
+            return res.status(200).json({message: "payment not successful or not applicable"});
+        }
+
+        const orderId = data.metadata?.order_id;
+
+        if(!orderId){
+            return res.status(400).json({error: "Orde ID missing from payment data"});
+        }
+
+        const orderResult = await pool.query("SELECT id, total, payment_method, payment_status FROM orders WHERE id = $1", [orderId]);
+
+        if(orderResult.rows.length === 0){
+            console.error("Order not found:", orderId);
+            return res.status(200).json({message: "Order not found: webhook acknowledged"});
+        }
+        const order = orderResult.rows[0];
+        const paymentAmount = Number(data.request_amount);
+        const orderAmount = Number(order.total);
+
+        if(paymentAmount !== orderAmount){
+            console.error("Payment amount mismatch", {paymentAmount, orderAmount});
+
+            return res.status(400).json({error: "Payment amount does not match order total"});
+        }
+
+        if(data.reference_id !== `order_${order.id}` ||
+            data.currency !== "PHP" ||
+            data.channel_code !== order.payment_method
+        ){
+            console.error("Payment details do not match the order");
+            return res.status(200).json({message: "Payment details mismatch: webhook acknowledged"});
+        }
+
+        if (order.payment_status === "PAID") {
+            return res.status(200).json({
+                message: "Payment already confirmed"
+            }); 
+        }
+
+        if (order.payment_status !== "PENDING") {
+            return res.status(200).json({
+                message: "Order is not awaiting payment"
+            });
+        }
+
+        const updateResult = await pool.query("UPDATE orders set payment_status = $1 WHERE id = $2 AND payment_status = $3 RETURNING id", ["PAID", order.id, "PENDING"]);
+
+        if (updateResult.rows.length === 0) {
+            return res.status(200).json({
+                message: "Order was already processed or payment status changed"
+            });
+        }
+
+        console.log(`Order ${order.id} payment confirmed: PAID`);
+
 
         return res.status(200).json({
             message: "Webhook received"
